@@ -166,13 +166,14 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;background:var(-
 .olp small{opacity:.8;font-weight:500}
 .olcode{font-size:44px;font-weight:900;letter-spacing:10px;text-align:center;color:var(--acc)}
 .olm{font-size:13px;opacity:.85;text-align:center;min-height:18px}
+#kh{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:5;padding:5px 12px;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="pos">P1/4<small id="lap"></small></div><div style="text-align:right"><span id="spd">0</span><small>km/h</small><div id="nb"><div id="nf"></div></div><small id="mny"></small></div></div>
 <button id="mu">🔊</button><button id="ex">✕</button>
 <div id="ft"></div><div id="tut"><b id="tutn"></b><div id="tutt"></div><small id="tuth"></small><u><s id="tutp"></s></u><button id="tuts">SKIP TUTORIAL ›</button></div><div id="dr"><div id="dt">0</div><div id="dc"></div></div>
 <div id="pad"><div class="g"><b data-k="l">◀</b><b data-k="r">▶</b></div><div class="g2"><b data-k="p" id="pwb"><span id="pwi">⭐</span><em id="pwn">NO POWER</em></b><b data-k="n">NOS</b><b data-k="d">DRIFT</b><b data-k="b">⏹</b><b data-k="g">▲</b></div></div>
-<div id="menu"></div>
+<div id="menu"></div><div id="kh">⌨️ A/D ya ◀ ▶ mudo · W ya ▲ gas · S ya ▼ brake · Space drift · Shift/N nitro · F fullscreen</div>
 <div id="tq"><div class="tqc"><h2>🎓 Tutorial</h2><p>Pehli baar khel rahe ho? Chhota sa tutorial dekho: gas, drift, NOS aur power sab seekh jaoge.</p><button id="tqy">▶ TUTORIAL DEKHO</button><button id="tqn">SKIP — Mujhe aata hai</button><small>Baad mein Settings → "Tutorial dobara dekho" se bhi dekh sakte ho</small></div></div>
 <div id="nm"><div class="tqc"><h2>👤 Apna naam</h2><p>Leaderboard par ye naam dikhega</p><input id="nmi" maxlength="14" placeholder="Naam likho" autocomplete="off"><button id="nmy">✔ SAVE</button></div></div>
 <div id="ld"><div class="lb">LOADING...<u><s></s></u></div></div>
@@ -629,7 +630,7 @@ $('mu').onclick=()=>{SET.mus^=1;sv();$('mu').textContent=SET.mus?'🔊':'🔇'};
 /* UI */
 const bar=(l,v)=>'<div class=st><i>'+l+'</i><u><s style="width:'+Math.max(8,Math.min(100,v))+'%"></s></u></div>';
 const bst=()=>{try{return JSON.parse(localStorage.apexB||'{}')}catch(e){return{}}},sv=()=>{try{localStorage.apexS=JSON.stringify(SET)}catch(e){}};
-function ui(on){if(!on&&tut){tut=0;$('tut').style.display='none';document.querySelectorAll('#pad .hl').forEach(b=>b.classList.remove('hl'))}if(on)$('pwb').style.display=mode==='race'?'':'none';$('hud').style.display=$('pad').style.display=on?'flex':'none';$('mu').style.display=on?'block':'none';$('menu').style.display=on?'none':'block';$('ex').style.display=on?'block':'none';if(!on)$('dr').style.display='none'}
+function ui(on){if(!on&&tut){tut=0;$('tut').style.display='none';document.querySelectorAll('#pad .hl').forEach(b=>b.classList.remove('hl'))}if(on)$('pwb').style.display=mode==='race'?'':'none';$('hud').style.display=$('pad').style.display=on?'flex':'none';$('mu').style.display=on?'block':'none';$('menu').style.display=on?'none':'block';$('ex').style.display=on?'block':'none';$('kh').style.display=on&&matchMedia('(hover:hover) and (pointer:fine)').matches?'block':'none';if(!on)$('dr').style.display='none'}
 $('ex').onclick=()=>{if(ON.on)olStop();if(mode==='drift'){mode='race';buildTrack(trk)}reset();show('home')};
 /* ===== LEADERBOARD ===== */
 const LB_URL='https://apex-loop-racing-default-rtdb.asia-southeast1.firebasedatabase.app';/* <- yahan Firebase Realtime Database ka link aayega, jaise https://xxxx-default-rtdb.firebaseio.com */
@@ -720,7 +721,7 @@ async function olF(url,o,ms){const c=new AbortController(),t=setTimeout(()=>c.ab
 async function olSync(){const a=Date.now(),v=await olF(LB_URL+'/rooms/_'+PID+'.json',{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})},4000),b=Date.now();ON.off=typeof v==='number'?v-(a+b)/2:0}
 const olNow=()=>Date.now()+ON.off;
 function olMine(){return{n:PNAME||'Player',c:eq,k:CARS[eq].col,j:ON.j||0}}
-function olStop(del){ON.lob=0;clearTimeout(ON.tk);const was=ON.on||ON.code;ON.on=0;
+function olStop(del){ON.lob=0;clearTimeout(ON.tk);clearTimeout(ON.pt);clearInterval(ON.iv);try{ON.es&&ON.es.close()}catch(e){}ON.es=null;const was=ON.on||ON.code;ON.on=0;
  if(ON.code){const u=olU(ON.host?'':'/p/'+PID);try{fetch(u,{method:'DELETE',keepalive:true}).catch(()=>{})}catch(e){}}
  ON.code='';ON.host=0;ON.go=0;ON.fin=0;ON.rem={};ON.pl={};ON.ids=[];ai.forEach(a=>{if(a.m)a.m.visible=false});}
 addEventListener('pagehide',()=>{if(ON.code)olStop()});
@@ -776,22 +777,38 @@ async function olBegin(){ON.lob=0;clearTimeout(ON.tk);if(!own.has(sel))setCar(eq
   if(id){const q=ON.pl[id],c=Object.assign({},CARS[q.c]||CARS[0],{col:q.k});a.c=c;a.m=mk(c);a.m.visible=false;a.nm=q.n}});
  ui(1);$('pwb').style.display='none';st='count';ON.on=1;
  const d=(ON.go-olNow())/1000;cd=Math.max(.6,d);ON.t0=0;
- ON.tk=setTimeout(olTick,0)}
-async function olTick(){if(!ON.on)return;const t0=performance.now();
- const mine=Object.assign(olMine(),{s:{x:+me.x.toFixed(1),z:+me.z.toFixed(1),h:+me.h.toFixed(2),a:+me.vx.toFixed(1),b:+me.vz.toFixed(1),y:+(me.y||0).toFixed(1),p:+me.prog.toFixed(1),f:ON.fin||0,t:olNow()}});
- const [,r]=await Promise.all([olF(olU('/p/'+PID+'/s'),{method:'PUT',body:JSON.stringify(mine.s)},3000),olF(olU('/p'),{},3000)]);
- if(!ON.on)return;
- if(r){const now=performance.now();ON.ids.forEach(id=>{if(id===PID)return;const q=r[id];if(!q||!q.s)return;const a=ai.find(z=>z.oid===id);if(!a)return;
-   const s=q.s;a.rx=s.x;a.rz=s.z;a.rh=s.h;a.rvx=s.a||0;a.rvz=s.b||0;a.ry=s.y||0;a.rp=s.p;a.rf=s.f||0;a.rt=now;if(s.t&&s.t!==a.lastT){a.lastT=s.t;a.seen=now}
-   if(!a.ready){a.ready=1;a.x=s.x;a.z=s.z;a.hh=s.h;a.m.visible=true}})}
- ON.tk=setTimeout(olTick,Math.max(0,140-(performance.now()-t0)))}
-function olRemote(a,dt,now){if(!a.oid||!a.ready){if(a.m)a.m.visible=false;a.s=-1e9;return}
- const stale=performance.now()-(a.seen||0)>6000&&!a.rf;
- if(stale){a.m.visible=false;a.s=-1e9;return}
- a.m.visible=true;const age=Math.min(.5,(performance.now()-a.rt)/1000),tx=a.rx+a.rvx*age,tz=a.rz+a.rvz*age,l=Math.min(1,10*dt);
- a.x+=(tx-a.x)*l;a.z+=(tz-a.z)*l;let dh=a.rh-a.hh;dh=Math.atan2(Math.sin(dh),Math.cos(dh));a.hh+=dh*l;
- a.s=a.rf?1e9:a.rp;
- a.m.position.set(a.x,a.ry,a.z);a.m.rotation.order='YXZ';a.m.rotation.set(0,a.hh,0)}
+ olNet()}
+function olApply(path,data,merge){const P=path.split('/').filter(Boolean);let o=ON.mir;
+ if(!P.length){if(merge&&data){for(const k in data){if(data[k]===null)delete o[k];else o[k]=data[k]}}else ON.mir=data||{};return}
+ for(let i=0;i<P.length-1;i++){if(typeof o[P[i]]!=='object'||o[P[i]]===null)o[P[i]]={};o=o[P[i]]}
+ const l=P[P.length-1];
+ if(merge&&data&&typeof data==='object'){if(typeof o[l]!=='object'||o[l]===null)o[l]={};for(const k in data){if(data[k]===null)delete o[l][k];else o[l][k]=data[k]}}
+ else if(data===null)delete o[l];else o[l]=data}
+function olIngest(){const m=ON.mir||{},pn=performance.now();
+ ON.ids.forEach(id=>{if(id===PID)return;const q=m[id];if(!q||!q.s)return;const a=ai.find(z=>z.oid===id);if(!a||!a.m)return;const s=q.s;
+  if(!s.t||s.t===a.lastT)return;const B=a.buf||(a.buf=[]);if(B.length&&s.t<=B[B.length-1].t)return;
+  a.lastT=s.t;a.seen=pn;const d=Date.now()-s.t;a.d=a.d===undefined?d:(d<a.d?d:a.d+.02*(d-a.d));
+  B.push({t:s.t,x:s.x,z:s.z,h:s.h,q:s.q||0,vx:s.a||0,vz:s.b||0,y:s.y||0,p:s.p,f:s.f||0});if(B.length>14)B.shift();
+  if(!a.ready){a.ready=1;a.m.visible=true}})}
+function olNet(){ON.mir={};ON.sse=0;ON.ee=0;ON.fb=0;ON.snd=0;
+ const fb=()=>{if(ON.fb||!ON.on)return;ON.fb=1;try{ON.es&&ON.es.close()}catch(e){}
+  const poll=async()=>{if(!ON.on)return;const t0=performance.now(),r=await olF(olU('/p'),{},3000);if(!ON.on)return;if(r){ON.mir=r;olIngest()}ON.pt=setTimeout(poll,Math.max(0,110-(performance.now()-t0)))};poll()};
+ try{const es=new EventSource(olU('/p'));ON.es=es;
+  const h=mg=>e=>{try{const d=JSON.parse(e.data);olApply(d.path,d.data,mg);ON.sse=1;olIngest()}catch(_){}};
+  es.addEventListener('put',h(0));es.addEventListener('patch',h(1));
+  es.onerror=()=>{ON.ee++;if((!ON.sse&&ON.ee>=2)||es.readyState===2)fb()}}catch(e){fb()}
+ ON.iv=setInterval(()=>{if(!ON.on||ON.snd)return;ON.snd=1;
+  const s={x:+me.x.toFixed(1),z:+me.z.toFixed(1),h:+(me.h+(me.spinA||0)).toFixed(2),q:+(me.pt||0).toFixed(2),a:+me.vx.toFixed(1),b:+me.vz.toFixed(1),y:+(me.y||0).toFixed(1),p:+me.prog.toFixed(1),f:ON.fin||0,t:olNow()};
+  olF(olU('/p/'+PID+'/s'),{method:'PUT',body:JSON.stringify(s)},2500).then(()=>{ON.snd=0})},100)}
+function olRemote(a,dt){const B=a.buf;
+ if(!a.oid||!a.ready||!B||!B.length||(performance.now()-a.seen>6000&&!B[B.length-1].f)){if(a.m)a.m.visible=false;a.s=-1e9;return}
+ const rt=Date.now()-a.d-160,L=B[B.length-1];let x,z,h,y,p,q;
+ if(rt<=B[0].t){const b=B[0];x=b.x;z=b.z;h=b.h;y=b.y;p=b.p;q=b.q}
+ else if(rt>=L.t){const g=Math.min(.35,(rt-L.t)/1000);x=L.x+L.vx*g;z=L.z+L.vz*g;h=L.h;y=L.y;p=L.p;q=L.q}
+ else{let i=0;while(i<B.length-2&&B[i+1].t<rt)i++;const A=B[i],C=B[i+1],k=(rt-A.t)/((C.t-A.t)||1);
+  x=A.x+(C.x-A.x)*k;z=A.z+(C.z-A.z)*k;y=A.y+(C.y-A.y)*k;p=A.p+(C.p-A.p)*k;q=A.q+(C.q-A.q)*k;let dh=C.h-A.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));h=A.h+dh*k}
+ a.m.visible=true;a.rf=L.f;a.rp=p;a.s=L.f?1e9:p;
+ a.m.position.set(x,y,z);a.m.rotation.order='YXZ';a.m.rotation.set(-q,h,0)}
 function olFinish(){ON.fin=olNow()}
 function olResult(){const M=$('menu');
  const row=(n,t,me_)=>'<div class=olp style="'+(me_?'background:rgba(255,176,32,.25)':'')+'"><span>'+esc(n)+'</span><small>'+t+'</small></div>';
@@ -810,7 +827,8 @@ function start(f,ok){if(ldBusy)return;if(!ok&&!tutWant&&!tutDone&&(f!==2||cur===
  setTimeout(()=>{if(tutWant&&!tutDone){tutWant=0;tut=1;tutStep=0;tutAcc=0;st='race';tutShow()}else{tutWant=0;st='count';cd=3.2}L.classList.add('out');setTimeout(()=>{L.style.display='none';ldBusy=0},400)},4000)}
 function startD(){if(!own.has(sel))setCar(eq);audio();mode='drift';buildArena();reset();ui(1);$('dr').style.display='block';$('pos').firstChild.nodeValue='DRIFT ZONE';$('dt').textContent='0';$('dc').textContent='';st='race'}
 const km={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',Space:'d',ShiftLeft:'n',KeyN:'n',KeyE:'p',KeyP:'p'};
-addEventListener('keydown',e=>{if(km[e.code]){key[km[e.code]]=1;e.preventDefault()}});addEventListener('keyup',e=>{if(km[e.code])key[km[e.code]]=0});
+const inTxt=e=>e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+addEventListener('keydown',e=>{if(inTxt(e))return;if(e.code==='KeyF'&&!e.repeat){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(_){}return}if(km[e.code]){key[km[e.code]]=1;e.preventDefault()}});addEventListener('keyup',e=>{if(km[e.code])key[km[e.code]]=0});
 document.querySelectorAll('#pad b').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();key[k]=1;b.classList.add('on')});
  ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,()=>{key[k]=0;b.classList.remove('on')}))});
 /* loop */
@@ -856,7 +874,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000
   if(tut)tutTick(dt,k,sp,nosOn,slide);if(!tut&&run&&mode==='race'&&me.prog>=N*LAPS){st='done';const tm=(now-t0)/1000,b=bst(),nb=cur<0&&(!b[trk]||tm<b[trk]);if(nb){b[trk]=+tm.toFixed(1);try{localStorage.apexB=JSON.stringify(b)}catch(e){}}const prize=Math.round(([600,350,200,100][rk-1]||50)*([1,1.25,1.5][trk]||1)*(cur>=0?1+cur*.12:1)/10)*10;earn(prize);res={rk,tm:tm.toFixed(1),nb,prize,rc};if(cur>=0){lvDone(rk,tm);lbSend()}if(ON.on)olFinish(now);show('result');if(ON.on)olResult()}
   if(AC){const r=sp/70;eo.frequency.value=48+r*170+(nosOn?25:0);eo2.frequency.value=eo.frequency.value*.5;eg.gain.value=!SET.eng||st==='done'?0:.04+.04*(k.g?1:0)}
  }else if(eg)eg.gain.value=0;
- ai.forEach(a=>{if(ON.on){olRemote(a,dt,now);return}if(st==='race'&&!tut){const f=(a.stun>0?.15:1)*(a.flat>0?.6:1)*(a.zap>0?.5:1);const gp=a.s-me.prog,rb=gp>15?Math.max(.65,1-(gp-15)/90):gp<-20?1+Math.min(.1,(-gp-20)/400):1,dv=(a.rv?Math.min(Math.hypot(me.vx,me.vz)*(.985-Math.max(-.06,Math.min(.1,gp/80))),a.c.top*1.15):(a.base+Math.sin(now/2500+a.lane)*2))*f*(a.rv?1:rb)-a.sp;a.sp+=Math.max(-45*dt,Math.min(14*dt,dv))}a.s+=a.sp/ds*dt;
+ ai.forEach(a=>{if(ON.on){olRemote(a,dt);return}if(st==='race'&&!tut){const f=(a.stun>0?.15:1)*(a.flat>0?.6:1)*(a.zap>0?.5:1);const gp=a.s-me.prog,rb=gp>15?Math.max(.65,1-(gp-15)/90):gp<-20?1+Math.min(.1,(-gp-20)/400):1,dv=(a.rv?Math.min(Math.hypot(me.vx,me.vz)*(.985-Math.max(-.06,Math.min(.1,gp/80))),a.c.top*1.15):(a.base+Math.sin(now/2500+a.lane)*2))*f*(a.rv?1:rb)-a.sp;a.sp+=Math.max(-45*dt,Math.min(14*dt,dv))}a.s+=a.sp/ds*dt;
   const i=Math.floor(a.s),f=a.s-i,ii=(i%N+N)%N,p=pts[ii],q=pts[(ii+1)%N];
   a.m.position.set(p.x+(q.x-p.x)*f+nr[ii].x*a.lane,FT.length?gh(((a.s%N)+N)%N):0,p.z+(q.z-p.z)*f+nr[ii].z*a.lane);a.m.rotation.y=Math.atan2(tn[ii].x,tn[ii].z)+(a.spinA||0)});
  me.m.position.set(me.x,me.y||0,me.z);me.m.rotation.order='YXZ';me.m.rotation.set(-(me.pt||0),me.h+(me.spinA||0),0);me.m.flame.visible=!!nosOn||me.boost>0||me.pb>0;me.m.flame.scale.z=.8+Math.random()*.5;
