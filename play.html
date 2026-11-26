@@ -155,6 +155,17 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;background:var(-
 .lbr em{font-style:normal;color:#7cfc9a;font-weight:800;text-align:center}.lbr u{text-decoration:none;color:#ffb020;font-weight:800;text-align:right}
 .lbm{text-align:center;color:#dbe6ff;padding:34px 10px;line-height:1.6;background:rgba(14,17,22,.7);border-radius:14px}
 .lbb{display:block;margin:12px auto 0;padding:0 22px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:800;font-size:15px}
+
+/* ===== ONLINE MODE ===== */
+.home{--bh:clamp(40px,5.7vh,54px)}
+@media (orientation:landscape) and (max-height:520px){.home{--bh:32px}}
+.mb.b{--bg:linear-gradient(90deg,#1565c0,#29b6ff);--bd:#8fd6ff;--gl:rgba(41,182,255,.5)}
+.olc{display:flex;flex-direction:column;gap:8px;text-align:left}
+.olc input{width:100%;box-sizing:border-box;height:50px;border-radius:12px;border:2px solid #2bb0ff;background:#0a1026;color:#fff;font-size:26px;font-weight:800;text-align:center;letter-spacing:8px;text-transform:uppercase;outline:none;user-select:text}
+.olp{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.1);font-size:16px;font-weight:700}
+.olp small{opacity:.8;font-weight:500}
+.olcode{font-size:44px;font-weight:900;letter-spacing:10px;text-align:center;color:var(--acc)}
+.olm{font-size:13px;opacity:.85;text-align:center;min-height:18px}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="pos">P1/4<small id="lap"></small></div><div style="text-align:right"><span id="spd">0</span><small>km/h</small><div id="nb"><div id="nf"></div></div><small id="mny"></small></div></div>
@@ -619,7 +630,7 @@ $('mu').onclick=()=>{SET.mus^=1;sv();$('mu').textContent=SET.mus?'🔊':'🔇'};
 const bar=(l,v)=>'<div class=st><i>'+l+'</i><u><s style="width:'+Math.max(8,Math.min(100,v))+'%"></s></u></div>';
 const bst=()=>{try{return JSON.parse(localStorage.apexB||'{}')}catch(e){return{}}},sv=()=>{try{localStorage.apexS=JSON.stringify(SET)}catch(e){}};
 function ui(on){if(!on&&tut){tut=0;$('tut').style.display='none';document.querySelectorAll('#pad .hl').forEach(b=>b.classList.remove('hl'))}if(on)$('pwb').style.display=mode==='race'?'':'none';$('hud').style.display=$('pad').style.display=on?'flex':'none';$('mu').style.display=on?'block':'none';$('menu').style.display=on?'none':'block';$('ex').style.display=on?'block':'none';if(!on)$('dr').style.display='none'}
-$('ex').onclick=()=>{if(mode==='drift'){mode='race';buildTrack(trk)}reset();show('home')};
+$('ex').onclick=()=>{if(ON.on)olStop();if(mode==='drift'){mode='race';buildTrack(trk)}reset();show('home')};
 /* ===== LEADERBOARD ===== */
 const LB_URL='https://apex-loop-racing-default-rtdb.asia-southeast1.firebasedatabase.app';/* <- yahan Firebase Realtime Database ka link aayega, jaise https://xxxx-default-rtdb.firebaseio.com */
 let PID='',PNAME='';try{PID=localStorage.apexId||'';if(!PID){PID='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);localStorage.apexId=PID}PNAME=localStorage.apexName||''}catch(e){PID='p'+Math.random().toString(36).slice(2,9)}
@@ -650,13 +661,14 @@ function show(s){scr=s;if(s!=='result')st='menu';ui(0);const M=$('menu'),el=(t,c
 <div class=hx-panel>
 <button class="mb o" id=b6><i>🏆</i><span>LEVELS</span></button>
 <button class="mb r" id=b1><i>🏁</i><span>QUICK RACE</span></button>
+<button class="mb b" id=b7><i>🌐</i><span>ONLINE RACE</span></button>
 <button class="mb p" id=b5><i>🌀</i><span>DRIFT ZONE</span></button>
 <button class="mb g" id=b2><i>🚗</i><span>GARAGE</span></button>
 <button class="mb t" id=b3><i>🛣️</i><span>TRACKS</span></button>
 <button class="mb k" id=b4><i>⚙️</i><span>SETTINGS</span></button></div>
 <div class=hx-ic><button id=hs>⚙️</button><button id=hml class=gold>🏆</button><button id=hsh>🔗</button><button id=hdc>💬</button></div>
 <div class=hx-v>v1.0</div><button class=hx-tap id=htp>Press Start/Tap to Play</button></div>`;
-  $('b1').onclick=$('htp').onclick=start;$('b6').onclick=()=>show('levels');$('b5').onclick=startD;$('b2').onclick=()=>show('garage');$('b3').onclick=()=>show('tracks');$('b4').onclick=$('hs').onclick=()=>show('set');
+  $('b1').onclick=$('htp').onclick=start;$('b6').onclick=()=>show('levels');$('b7').onclick=()=>show('online');$('b5').onclick=startD;$('b2').onclick=()=>show('garage');$('b3').onclick=()=>show('tracks');$('b4').onclick=$('hs').onclick=()=>show('set');
   $('hsh').onclick=()=>{try{navigator.share&&navigator.share({title:'Apex Loop',url:location.href})}catch(e){}};
   {let tp=0,tt=0;const v=document.querySelector('.hx-v');if(v){v.style.padding='12px';v.onclick=()=>{const n=Date.now();tp=n-tt<1500?tp+1:1;tt=n;if(tp>=7){tp=0;admOpen()}}}}
   $('hml').onclick=()=>show('lb');lbSend();if(LB_URL&&!PNAME&&!window._nmAsk){window._nmAsk=1;askName()}}
@@ -699,6 +711,96 @@ function show(s){scr=s;if(s!=='result')st='menu';ui(0);const M=$('menu'),el=(t,c
   $('bk').onclick=()=>show('home')}
  else{M.innerHTML='<div class=pn><h1>'+(res.rk===1?'YOU WON! 🏆':'FINISHED P'+res.rk)+'</h1><p>Race time '+res.tm+' s'+(res.nb?' · New best!':'')+'</p><p>🏆 Prize +'+fmt(res.prize)+' &nbsp;·&nbsp; 🪙 Coins +'+fmt(res.rc)+'</p><p>Total 🪙 '+fmt(money)+'</p>'+(res.st!=null?'<p style="font-size:26px;color:#ffb020">'+stars(res.st)+'</p><p>Level '+(cur+1)+' · XP +'+res.xp+(res.unl?' · 🔓 Level '+(cur+2)+' unlocked!':'')+'</p><p style="font-size:13px;opacity:.85">⏱ Par '+res.par+' s · 🪙 Target '+LV[cur].c+'</p>':'')+'<button class="btn o" id=b1><b>🏁</b>RACE AGAIN</button>'+(res.nx?'<button class="btn g" id=b3><b>▶</b>NEXT LEVEL</button>':'')+(cur>=0?'<button class="btn p" id=b4><b>📋</b>LEVELS</button>':'')+'<button class="btn k" id=b2><b>🏠</b>HOME</button></div>';
   $('b1').onclick=()=>start(cur>=0?2:0);$('b2').onclick=()=>{reset();show('home')};if($('b3'))$('b3').onclick=()=>startL(cur+1);if($('b4'))$('b4').onclick=()=>{reset();show('levels')}}}
+
+/* ===================== ONLINE ROOM RACE (Firebase RTDB, REST polling) ===================== */
+const ON={on:0,code:'',host:0,n:1,trk:0,laps:3,go:0,off:0,tk:0,lob:0,sent:0,fin:0,pl:{},ids:[],rem:{}};
+const OLC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',OLX=['#ff4d4d','#29b6ff'];
+const olU=p=>LB_URL+'/rooms/'+ON.code+(p||'')+'.json';
+async function olF(url,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||5000);try{const r=await fetch(url,Object.assign({signal:c.signal},o||{}));clearTimeout(t);if(!r.ok)throw 0;return await r.json()}catch(e){clearTimeout(t);return undefined}}
+async function olSync(){const a=Date.now(),v=await olF(LB_URL+'/rooms/_'+PID+'.json',{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})},4000),b=Date.now();ON.off=typeof v==='number'?v-(a+b)/2:0}
+const olNow=()=>Date.now()+ON.off;
+function olMine(){return{n:PNAME||'Player',c:eq,k:CARS[eq].col,j:ON.j||0}}
+function olStop(del){ON.lob=0;clearTimeout(ON.tk);const was=ON.on||ON.code;ON.on=0;
+ if(ON.code){const u=olU(ON.host?'':'/p/'+PID);try{fetch(u,{method:'DELETE',keepalive:true}).catch(()=>{})}catch(e){}}
+ ON.code='';ON.host=0;ON.go=0;ON.fin=0;ON.rem={};ON.pl={};ON.ids=[];ai.forEach(a=>{if(a.m)a.m.visible=false});}
+addEventListener('pagehide',()=>{if(ON.code)olStop()});
+const _show=show;
+show=function(s){
+ if(ON.code&&s!=='result'&&s!=='olobby'&&s!=='online')olStop();
+ if(s==='online'||s==='olobby'){scr=s;st='menu';ui(0);return olScreen(s)}
+ return _show(s)};
+function olShell(t,body){const M=$('menu');M.innerHTML='<div class=tb><button class=back id=bk>◀</button><div class=tt>'+t+'</div></div><div class=pn id=pn>'+body+'</div>';$('bk').onclick=()=>{if(scr==='olobby')olStop();show(scr==='olobby'?'online':'home')};$('pn').style.cssText+=';max-height:84vh;overflow-y:auto;touch-action:pan-y;top:55%'}
+function olScreen(s){
+ if(!PNAME){askName(()=>show('online'));}
+ if(s==='online'){
+  olShell('ONLINE RACE','<div class=olc><button class="btn o" id=olc style="width:100%"><b>➕</b>ROOM BANAO</button><div class=olm>ya dost ka room code daalo</div><input id=olj maxlength=4 placeholder="CODE" autocomplete=off><button class="btn g" id=olg style="width:100%"><b>🚪</b>JOIN ROOM</button><div class=olm id=olm>Max 4 players · Wi-Fi/4G chahiye</div></div>');
+  const msg=t=>{$('olm').textContent=t};
+  $('olc').onclick=async()=>{if(!LB_URL)return msg('Firebase link nahi hai');msg('Room ban raha hai…');await olSync();let c='';for(let k=0;k<6;k++){c='';for(let i=0;i<4;i++)c+=OLC[Math.random()*OLC.length|0];if(await olF(LB_URL+'/rooms/'+c+'.json')===null)break;c=''}
+   if(!c)return msg('Room nahi bana, internet check karo');ON.code=c;ON.host=1;ON.j=olNow();ON.trk=trk;ON.laps=3;
+   const r=await olF(olU(),{method:'PUT',body:JSON.stringify({trk:ON.trk,laps:ON.laps,host:PID,t:olNow(),p:{[PID]:olMine()}})});
+   if(r===undefined){ON.code='';return msg('Room nahi bana, internet check karo')}show('olobby')};
+  $('olg').onclick=async()=>{const c=$('olj').value.trim().toUpperCase();if(c.length!==4)return msg('4 akshar ka code daalo');msg('Join ho raha hai…');await olSync();
+   const r=await olF(LB_URL+'/rooms/'+c+'.json');if(r===undefined)return msg('Internet problem, dobara try karo');
+   if(!r||!r.p)return msg('Ye room nahi mila');if(r.go)return msg('Race shuru ho chuki hai');if(Object.keys(r.p).filter(k=>k!==PID).length>=4)return msg('Room full hai (max 4)');
+   if(olNow()-(r.t||0)>10800000)return msg('Ye room purana ho gaya');
+   ON.code=c;ON.host=0;ON.j=olNow();const w=await olF(olU('/p/'+PID),{method:'PUT',body:JSON.stringify(olMine())});
+   if(w===undefined){ON.code='';return msg('Join nahi hua, dobara try karo')}show('olobby')};
+  return}
+ /* lobby */
+ olShell('ROOM','<div class=olc><div class=olm>Dost ko ye code batao</div><div class=olcode>'+ON.code+'</div><div id=olpl></div>'+(ON.host?'<button class="tg" id=olt>Track<b class=on id=oltv></b></button><button class="tg" id=oll>Laps<b class=on id=ollv></b></button><button class="btn o" id=olgo style="width:100%"><b>🏁</b>START RACE</button>':'<div class=olm>Host ke start karne ka wait…</div>')+'<div class=olm id=olm></div></div>');
+ ON.lob=1;
+ const draw=()=>{const ids=ON.ids,h=$('olpl');if(!h)return;h.innerHTML=ids.map((id,i)=>'<div class=olp><span>'+(i+1)+'. '+esc(ON.pl[id].n)+(id===PID?' (tum)':'')+'</span><small>'+(id===ON.hostId?'HOST · ':'')+esc(CARS[ON.pl[id].c]?CARS[ON.pl[id].c].n:'')+'</small></div>').join('');
+  if($('oltv'))$('oltv').textContent=TR[ON.trk].n.replace(/\s*\(.*\)/,'').slice(0,16);if($('ollv'))$('ollv').textContent=ON.laps;
+  if($('olgo'))$('olgo').style.opacity=ids.length>1?1:.5};
+ if(ON.host){$('olt').onclick=()=>{ON.trk=(ON.trk+1)%TR.length;draw();olF(olU('/trk'),{method:'PUT',body:JSON.stringify(ON.trk)})};
+  $('oll').onclick=()=>{ON.laps=ON.laps===3?5:ON.laps===5?2:3;draw();olF(olU('/laps'),{method:'PUT',body:JSON.stringify(ON.laps)})};
+  $('olgo').onclick=async()=>{if(ON.ids.length<2){$('olm').textContent='Kam se kam 2 players chahiye';return}
+   $('olgo').onclick=null;const g=olNow()+5000;await olF(olU('/go'),{method:'PUT',body:JSON.stringify(g)})}}
+ const poll=async()=>{if(!ON.lob||scr!=='olobby')return;const r=await olF(olU());
+  if(!ON.lob||scr!=='olobby')return;
+  if(r===null){if(!ON.host){ON.code='';alert('Host ne room band kar diya');show('online')}else{ON.tk=setTimeout(poll,1000)}return}
+  if(r){ON.pl=r.p||{};ON.hostId=r.host;ON.trk=r.trk|0;ON.laps=r.laps|0||3;
+   ON.ids=Object.keys(ON.pl).sort((a,b)=>(ON.pl[a].j||0)-(ON.pl[b].j||0)||(a<b?-1:1)).slice(0,4);
+   if(!ON.pl[PID]&&!ON.host){ON.code='';alert('Room full ya band hai');show('online');return}
+   draw();if(typeof r.go==='number'&&ON.ids.length>1){ON.go=r.go;olBegin();return}}
+  ON.tk=setTimeout(poll,900)};
+ poll()}
+async function olBegin(){ON.lob=0;clearTimeout(ON.tk);if(!own.has(sel))setCar(eq);audio();
+ trk=ON.trk;LAPS=ON.laps;cur=-1;mode='race';ON.n=ON.ids.length;ON.fin=0;ON.rem={};
+ buildTrack(trk);reset();
+ /* grid: har player apni lane mein, line ke saamne */
+ const k=Math.max(0,ON.ids.indexOf(PID)),ln=[-6,-2,2,6][k],i0=N-3,p=pts[i0].clone().addScaledVector(nr[i0],ln);me.x=p.x;me.z=p.z;
+ IB.forEach(b=>{b.on=0;b.m.visible=false});
+ const others=ON.ids.filter(x=>x!==PID);
+ ai.forEach((a,j)=>{if(a.m){disp(a.m);a.m=null}const id=others[j];a.oid=id||null;a.s=-1e9;a.ready=0;
+  if(id){const q=ON.pl[id],c=Object.assign({},CARS[q.c]||CARS[0],{col:q.k});a.c=c;a.m=mk(c);a.m.visible=false;a.nm=q.n}});
+ ui(1);$('pwb').style.display='none';st='count';ON.on=1;
+ const d=(ON.go-olNow())/1000;cd=Math.max(.6,d);ON.t0=0;
+ ON.tk=setTimeout(olTick,0)}
+async function olTick(){if(!ON.on)return;const t0=performance.now();
+ const mine=Object.assign(olMine(),{s:{x:+me.x.toFixed(1),z:+me.z.toFixed(1),h:+me.h.toFixed(2),a:+me.vx.toFixed(1),b:+me.vz.toFixed(1),y:+(me.y||0).toFixed(1),p:+me.prog.toFixed(1),f:ON.fin||0,t:olNow()}});
+ const [,r]=await Promise.all([olF(olU('/p/'+PID+'/s'),{method:'PUT',body:JSON.stringify(mine.s)},3000),olF(olU('/p'),{},3000)]);
+ if(!ON.on)return;
+ if(r){const now=performance.now();ON.ids.forEach(id=>{if(id===PID)return;const q=r[id];if(!q||!q.s)return;const a=ai.find(z=>z.oid===id);if(!a)return;
+   const s=q.s;a.rx=s.x;a.rz=s.z;a.rh=s.h;a.rvx=s.a||0;a.rvz=s.b||0;a.ry=s.y||0;a.rp=s.p;a.rf=s.f||0;a.rt=now;if(s.t&&s.t!==a.lastT){a.lastT=s.t;a.seen=now}
+   if(!a.ready){a.ready=1;a.x=s.x;a.z=s.z;a.hh=s.h;a.m.visible=true}})}
+ ON.tk=setTimeout(olTick,Math.max(0,140-(performance.now()-t0)))}
+function olRemote(a,dt,now){if(!a.oid||!a.ready){if(a.m)a.m.visible=false;a.s=-1e9;return}
+ const stale=performance.now()-(a.seen||0)>6000&&!a.rf;
+ if(stale){a.m.visible=false;a.s=-1e9;return}
+ a.m.visible=true;const age=Math.min(.5,(performance.now()-a.rt)/1000),tx=a.rx+a.rvx*age,tz=a.rz+a.rvz*age,l=Math.min(1,10*dt);
+ a.x+=(tx-a.x)*l;a.z+=(tz-a.z)*l;let dh=a.rh-a.hh;dh=Math.atan2(Math.sin(dh),Math.cos(dh));a.hh+=dh*l;
+ a.s=a.rf?1e9:a.rp;
+ a.m.position.set(a.x,a.ry,a.z);a.m.rotation.order='YXZ';a.m.rotation.set(0,a.hh,0)}
+function olFinish(){ON.fin=olNow()}
+function olResult(){const M=$('menu');
+ const row=(n,t,me_)=>'<div class=olp style="'+(me_?'background:rgba(255,176,32,.25)':'')+'"><span>'+esc(n)+'</span><small>'+t+'</small></div>';
+ M.innerHTML='<div class=pn><h1>'+(res.rk===1?'YOU WON! 🏆':'FINISHED P'+res.rk+'/'+ON.n)+'</h1><p>Race time '+res.tm+' s</p><p>🏆 Prize +'+fmt(res.prize)+' &nbsp;·&nbsp; 🪙 Coins +'+fmt(res.rc)+'</p><div class=olc id=olst></div><button class="btn k" id=b2><b>🏠</b>HOME</button></div>';
+ $('b2').onclick=()=>{reset();show('home')};
+ const tick=()=>{if(!ON.on||scr!=='result')return;const L=[{n:PNAME||'Player',f:ON.fin,me:1}].concat(ai.filter(a=>a.oid).map(a=>({n:a.nm,f:a.rf,s:a.rp})));
+  L.sort((x,y)=>(x.f?x.f:9e15+(-(x.s||0)))-(y.f?y.f:9e15+(-(y.s||0))));
+  const h=$('olst');if(h)h.innerHTML=L.map((x,i)=>row((i+1)+'. '+x.n,x.f?'✔ finish':'racing…',x.me)).join('');setTimeout(tick,700)};tick()}
+
 let ldBusy=0;
 function startL(i){cur=i;trk=LV[i].t;LAPS=LV[i].l;start(2)}
 let tutWant=0;
@@ -749,12 +851,12 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000
    if(hit>6&&mode==='drift'&&dr.cur>0){dr.cur=0;dr.t=0;dr.mul=1;dr.msg='CRASH!';dr.msgT=1.3}}
   if(lat>45){me.x=pts[me.idx].x;me.z=pts[me.idx].z;me.h=Math.atan2(tn[me.idx].x,tn[me.idx].z);me.vx=me.vz=0}
   const sp=Math.hypot(me.vx,me.vz),rk=1+ai.filter(a=>a.s>me.prog).length;
-  if(run&&mode==='race'){$('pos').firstChild.nodeValue='P'+rk+'/4';$('lap').textContent=(cur>=0?'LV'+(cur+1)+' · ':'')+'Lap '+Math.min(LAPS,Math.max(1,Math.floor(me.prog/N)+1))+'/'+LAPS+'  '+((now-t0)/1000).toFixed(1)+' s'}
+  if(run&&mode==='race'){$('pos').firstChild.nodeValue='P'+rk+'/'+(ON.on?ON.n:4);$('lap').textContent=(cur>=0?'LV'+(cur+1)+' · ':'')+'Lap '+Math.min(LAPS,Math.max(1,Math.floor(me.prog/N)+1))+'/'+LAPS+'  '+((now-t0)/1000).toFixed(1)+' s'}
   TC.forEach(q=>{q.m.rotation.y+=dt*3;if(q.on){if(run&&(me.x-q.x)**2+(me.z-q.z)**2<(me.mag>0?625:9)&&(q.y>2?(me.y||0)>1:(me.y||0)<2.6)){q.on=0;q.m.visible=false;rc+=earn(q.v);q.t=20}}else if(mode==='drift'&&(q.t-=dt)<=0){q.on=1;q.m.visible=true}});$('mny').textContent='🪙 '+fmt(money)+(rc?'   +'+fmt(rc):'');$('spd').textContent=Math.round(sp*3.6);$('nf').style.width=me.nos+'%';me.m.tl.emissiveIntensity=k.b?3:.9;
-  if(tut)tutTick(dt,k,sp,nosOn,slide);if(!tut&&run&&mode==='race'&&me.prog>=N*LAPS){st='done';const tm=(now-t0)/1000,b=bst(),nb=cur<0&&(!b[trk]||tm<b[trk]);if(nb){b[trk]=+tm.toFixed(1);try{localStorage.apexB=JSON.stringify(b)}catch(e){}}const prize=Math.round(([600,350,200,100][rk-1]||50)*([1,1.25,1.5][trk]||1)*(cur>=0?1+cur*.12:1)/10)*10;earn(prize);res={rk,tm:tm.toFixed(1),nb,prize,rc};if(cur>=0){lvDone(rk,tm);lbSend()}show('result')}
+  if(tut)tutTick(dt,k,sp,nosOn,slide);if(!tut&&run&&mode==='race'&&me.prog>=N*LAPS){st='done';const tm=(now-t0)/1000,b=bst(),nb=cur<0&&(!b[trk]||tm<b[trk]);if(nb){b[trk]=+tm.toFixed(1);try{localStorage.apexB=JSON.stringify(b)}catch(e){}}const prize=Math.round(([600,350,200,100][rk-1]||50)*([1,1.25,1.5][trk]||1)*(cur>=0?1+cur*.12:1)/10)*10;earn(prize);res={rk,tm:tm.toFixed(1),nb,prize,rc};if(cur>=0){lvDone(rk,tm);lbSend()}if(ON.on)olFinish(now);show('result');if(ON.on)olResult()}
   if(AC){const r=sp/70;eo.frequency.value=48+r*170+(nosOn?25:0);eo2.frequency.value=eo.frequency.value*.5;eg.gain.value=!SET.eng||st==='done'?0:.04+.04*(k.g?1:0)}
  }else if(eg)eg.gain.value=0;
- ai.forEach(a=>{if(st==='race'&&!tut){const f=(a.stun>0?.15:1)*(a.flat>0?.6:1)*(a.zap>0?.5:1);const gp=a.s-me.prog,rb=gp>15?Math.max(.65,1-(gp-15)/90):gp<-20?1+Math.min(.1,(-gp-20)/400):1,dv=(a.rv?Math.min(Math.hypot(me.vx,me.vz)*(.985-Math.max(-.06,Math.min(.1,gp/80))),a.c.top*1.15):(a.base+Math.sin(now/2500+a.lane)*2))*f*(a.rv?1:rb)-a.sp;a.sp+=Math.max(-45*dt,Math.min(14*dt,dv))}a.s+=a.sp/ds*dt;
+ ai.forEach(a=>{if(ON.on){olRemote(a,dt,now);return}if(st==='race'&&!tut){const f=(a.stun>0?.15:1)*(a.flat>0?.6:1)*(a.zap>0?.5:1);const gp=a.s-me.prog,rb=gp>15?Math.max(.65,1-(gp-15)/90):gp<-20?1+Math.min(.1,(-gp-20)/400):1,dv=(a.rv?Math.min(Math.hypot(me.vx,me.vz)*(.985-Math.max(-.06,Math.min(.1,gp/80))),a.c.top*1.15):(a.base+Math.sin(now/2500+a.lane)*2))*f*(a.rv?1:rb)-a.sp;a.sp+=Math.max(-45*dt,Math.min(14*dt,dv))}a.s+=a.sp/ds*dt;
   const i=Math.floor(a.s),f=a.s-i,ii=(i%N+N)%N,p=pts[ii],q=pts[(ii+1)%N];
   a.m.position.set(p.x+(q.x-p.x)*f+nr[ii].x*a.lane,FT.length?gh(((a.s%N)+N)%N):0,p.z+(q.z-p.z)*f+nr[ii].z*a.lane);a.m.rotation.y=Math.atan2(tn[ii].x,tn[ii].z)+(a.spinA||0)});
  me.m.position.set(me.x,me.y||0,me.z);me.m.rotation.order='YXZ';me.m.rotation.set(-(me.pt||0),me.h+(me.spinA||0),0);me.m.flame.visible=!!nosOn||me.boost>0||me.pb>0;me.m.flame.scale.z=.8+Math.random()*.5;
